@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhoulin.mapper.StucourseMapper">
+
+    <resultMap id="StucourseCustomMap" type="com.zhoulin.entity.StucourseCustom">
+        <!-- 父类字段 -->
+        <id column="id" property="id"/>  <!-- stucourse.id -->
+        <result column="score" property="score"/>
+        <result column="remark" property="remark"/>
+
+        <!-- 子类扩展字段 -->
+        <result column="tname" property="tname"/>
+        <result column="cname" property="cname"/>
+        <result column="sid" property="sid"/>  <!-- 关键：显式映射 student.id -->
+        <result column="sname" property="sname"/>
+    </resultMap>
+
+
+    <resultMap id="selectStudent" type="com.zhoulin.entity.StucourseCustom">
+        <!-- 父类字段 -->
+        <id column="id" property="id"/>  <!-- stucourse.id -->
+        <result column="score" property="score"/>
+        <result column="remark" property="remark"/>
+        <!-- 子类扩展字段 -->
+        <result column="sid" property="sid"/>
+        <result column="sname" property="sname"/>
+        <result column="classes" property="classes"/>
+        <result column="perssional" property="perssional"/>
+    </resultMap>
+    <update id="updateScore" parameterType="java.lang.Integer">
+        UPDATE stucourse
+        SET score=#{score}
+        where cid=#{cid} and sid=#{sid}
+    </update>
+
+    <select id="listPage" resultMap="StucourseCustomMap">
+        select sc.id id ,c.`name` cname ,t.`name` tname,
+               s.id sid,s.`name` sname ,
+               sc. score,sc.remark
+        from stucourse sc
+        INNER JOIN course c ON sc.cid = c.id
+        INNER JOIN student s ON sc.sid = s.id
+        INNER JOIN teacher t ON c.tid = t.id
+        <if test="ew != null and ew.sqlSegment != null and ew.sqlSegment != ''">
+            AND ${ew.sqlSegment} <!-- 使用AND连接动态条件 -->
+        </if>
+    </select>
+
+    <!--
+            在 SQL 中同时查询了 sc.id (别名 id) 和 s.id (别名 sid)
+        MyBatis 默认使用 列名 映射到实体类属性，而父类 Stucourse 中已存在 id 字段
+        当子类 StucourseCustom 也定义了 sid 时，MyBatis 可能优先映射了父类的 id 字段
+        ResultType 的局限性：
+         使用 resultType="com.zhoulin.entity.StucourseCustom" 依赖自动映射
+        当查询结果包含多个同名/相似字段时（如多个表的 id），自动映射可能混淆
+        方案1：使用 ResultMap 显式映射（推荐）
+        方案2：调整实体类字段（快速修复）s.id as studentid
+    -->
+    <!--每次Inner JOIN ...ON 只能一张表-->
+    <select id="selectStudent" resultMap="selectStudent" parameterType="com.zhoulin.entity.Stucourse">
+        select s.id sid ,s.name sname ,s.perssional ,s.classes ,sc.score from course c,student s,teacher t ,stucourse sc
+        WHERE c.id=sc.cid and t.id=c.tid and sc.sid=s.id
+              <if test="cid != null">
+                and c.id=#{cid}
+              </if>
+    </select>
+</mapper>

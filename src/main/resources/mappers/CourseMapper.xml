@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhoulin.mapper.CourseMapper">
+    <resultMap id="findNameAndId" type="com.zhoulin.entity.Course">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+    </resultMap>
+
+    <resultMap id="selectIdNameTid" type="com.zhoulin.entity.CourseCustom">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="tid" property="tid"/>
+        <result column="tname" property="tname"/>
+    </resultMap>
+    <select id="listPage" resultType="com.zhoulin.entity.CourseCustom">
+        select c.id id, c.name name, t.name tname, t.sex tsex,
+        c.classtime classtime, c.postion postion, c.peopleNumber peopleNumber,
+        t.phone tphone, t.id tid
+        FROM course c
+        INNER JOIN teacher t ON c.tid = t.id <!-- 关键修改：使用显式JOIN -->
+        <if test="ew != null and ew.sqlSegment != null and ew.sqlSegment != ''">
+            AND ${ew.sqlSegment} <!-- 使用AND连接动态条件 -->
+        </if>
+    </select>
+    <select id="findAll" resultMap="findNameAndId">
+        select id ,name from course
+    </select>
+
+
+    <select id="selectCourse" resultMap="selectIdNameTid" parameterType="java.lang.String">
+        select c.id id, c.name name, t.id tid,t.name tname from course c
+        INNER JOIN teacher t ON c.tid = t.id
+        <if test="name != null"> <!-- 正确：使用"!=" -->
+            and t.name = #{tname}
+        </if>
+    </select>
+</mapper>
