@@ -1,9 +1,9 @@
 package com.zhoulin.service.impl;
 
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zhoulin.entity.Teacher;
 import com.zhoulin.mapper.TeacherMapper;
 import com.zhoulin.service.TeacherService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 /**
