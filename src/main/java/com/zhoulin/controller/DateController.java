@@ -82,4 +82,16 @@ public class DateController {
         return result.getTotal()>0?Result.sucessful(result.getRecords() , result.getTotal()):Result.fail();
 
     }
+
+
+    /**
+     * 根据时间查询事件
+     */
+
+    @PostMapping("/findByDate")
+    public Result findByDate(@RequestParam java.util.Date date) {
+        LambdaQueryWrapper<Date> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+        lambdaQueryWrapper.like(Date::getDate, date);
+        return Result.sucessful(dateService.getOne(lambdaQueryWrapper));
+    }
 }

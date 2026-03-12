@@ -32,4 +32,9 @@ public class Result {
         res.setData(data);
         return res;
     }
+
+
+    public static Result successful( Object data,String msg){
+        return result(200, msg, 0L, data);
+    }
 }

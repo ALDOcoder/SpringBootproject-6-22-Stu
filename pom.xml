@@ -1,5 +1,5 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>com.zhoulin</groupId>
@@ -9,29 +9,37 @@
 
   <name>SpringBootproject-6-22-Stu</name>
   <url>http://maven.apache.org</url>
-  <!--spring boot 版本2.6.7-->
-  <!--jdk1.8-->
+
+  <!-- Spring Boot父工程 -->
   <parent>
+
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>2.6.7</version>
+    <version >2.6.7</version>
   </parent>
+
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- 显式指定版本，统一依赖版本号 -->
+    <mybatis-plus.version>3.5.3.1</mybatis-plus.version>
+    <lombok.version>1.18.30</lombok.version>
+    <mysql.version>8.0.30</mysql.version>
+    <freemarker.version>2.3.33</freemarker.version>
   </properties>
 
   <dependencies>
-    <!--lombok 简化实体类开发-->
+    <!-- Lombok（显式指定版本，兼容JDK8） -->
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
+      <version>${lombok.version}</version>
+      <scope>provided</scope>
     </dependency>
 
-    <!-- Web 依赖 -->
+    <!-- Web依赖（排除Logback，改用Log4j2） -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-web</artifactId>
-      <!-- 排除Logback -->
       <exclusions>
         <exclusion>
           <groupId>org.springframework.boot</groupId>
@@ -40,66 +48,90 @@
       </exclusions>
     </dependency>
 
-    <!-- MyBatis mysql依赖 -->
+    <!-- MySQL驱动（显式指定版本） -->
     <dependency>
       <groupId>mysql</groupId>
       <artifactId>mysql-connector-java</artifactId>
+      <version>${mysql.version}</version>
+      <scope>runtime</scope>
     </dependency>
 
-    <!-- MyBatis-Plus -->
+    <!-- MyBatis-Plus核心依赖 -->
     <dependency>
       <groupId>com.baomidou</groupId>
       <artifactId>mybatis-plus-boot-starter</artifactId>
-      <version>3.5.3.1</version>
-    </dependency>
-    <dependency>
-      <groupId>com.baomidou</groupId>
-      <artifactId>mybatis-plus-generator</artifactId> <!-- 修正此处 -->
-      <version>3.5.3.1</version> <!-- 与核心依赖版本一致 -->
-    </dependency>
-    <dependency>
-      <groupId>org.freemarker</groupId>
-      <artifactId>freemarker</artifactId>
-      <version>2.3.33</version> <!-- 生成器模板引擎 -->
-    </dependency>
-    <!-- Swagger 依赖（替换为 springfox） -->
-    <dependency>
-      <groupId>com.spring4all</groupId>
-      <artifactId>spring-boot-starter-swagger</artifactId>
-      <version>1.5.1.RELEASE</version>
+      <version>${mybatis-plus.version}</version>
     </dependency>
 
+    <!-- MyBatis-Plus代码生成器（仅保留一个，解决重复依赖问题） -->
     <dependency>
       <groupId>com.baomidou</groupId>
       <artifactId>mybatis-plus-generator</artifactId>
-      <version>3.5.3.1</version>
-      <exclusions>
-        <exclusion>
-          <groupId>com.baomidou</groupId>
-          <artifactId>mybatis-plus-extension</artifactId>
-        </exclusion>
-      </exclusions>
+      <version>${mybatis-plus.version}</version>
     </dependency>
 
+    <!-- 代码生成器模板引擎 -->
+    <dependency>
+      <groupId>org.freemarker</groupId>
+      <artifactId>freemarker</artifactId>
+      <version>${freemarker.version}</version>
+    </dependency>
+
+    <!-- Log4j2依赖（替换过时的log4j，适配Spring Boot 2.x） -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-log4j</artifactId>
-      <version>1.3.8.RELEASE</version>
+      <artifactId>spring-boot-starter-log4j2</artifactId>
     </dependency>
+
+    <!-- 测试依赖 -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>junit</groupId>
-      <artifactId>junit</artifactId>
       <scope>test</scope>
     </dependency>
-    <!--显示参数替换后的完整 SQL    -->
+
+    <!-- Swagger（可选：若需使用，替换为兼容Spring Boot 2.6.7的版本） -->
+    <!-- 注释：原依赖存在兼容问题，建议改用Knife4j（springfox的增强版） -->
+    <!--
+    <dependency>
+      <groupId>com.github.xiaoymin</groupId>
+      <artifactId>knife4j-spring-boot-starter</artifactId>
+      <version>3.0.3</version>
+    </dependency>
+    -->
+
+    <!--redisson-->
+    <dependency>
+      <groupId>org.redisson</groupId>
+      <artifactId>redisson</artifactId>
+      <version>3.13.6</version>
+    </dependency>
+
+    <!-- JDK1.8 校验核心依赖（必须加，否则注解不生效） -->
+    <dependency>
+      <groupId>org.hibernate.validator</groupId>
+      <artifactId>hibernate-validator</artifactId>
+      <version>6.2.5.Final</version>
+    </dependency>
+    <!-- 可选：Spring 校验适配包（Spring Boot 2.x 一般已内置） -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+      <!-- Spring Boot 2.x 版本无需指定版本，自动适配 JDK1.8 -->
+    </dependency>
   </dependencies>
 
   <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+        <excludes>
+          <exclude>log4j2.xml</exclude>
+        </excludes>
+      </resource>
+    </resources>
     <plugins>
+      <!-- Spring Boot打包插件（生成可执行Jar） -->
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
@@ -112,8 +144,22 @@
           </excludes>
         </configuration>
       </plugin>
+
+      <!-- Maven编译器插件（强制JDK8编译，解决兼容错误） -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.8.1</version>
+        <configuration>
+          <source>1.8</source>
+          <target>1.8</target>
+          <fork>true</fork>
+          <executable>C:\Users\ChelseaFC\.jdks\corretto-1.8.0_442\bin\javac.exe</executable>
+        </configuration>
+      </plugin>
     </plugins>
   </build>
+
 </project>
 
 

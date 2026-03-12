@@ -2,13 +2,33 @@ server:
   port: 8045
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/stu0623?useUnicode=true&characterEncoding=utf-8
+    # 关键：将第二个?改为&，确保所有参数生效
+   #url: jdbc:mysql://localhost:3306/stu0623?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://localhost:3306/stu0623?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
     password: 2314
+    #password: 2314
     driver-class-name: com.mysql.cj.jdbc.Driver
+  redis:
+    host: 192.168.47.37
+    port: 6379
+    password: 2314
+    database: 3
+    timeout: 3000
+    lettuce:
+      pool:
+        max-active: 10
+        max-idle: 5
+        min-idle: 1
+        time-between-eviction-runs: 10s
+  jackson:
+    default-property-inclusion: non_null # JSON 处理时忽略非空字段
 
 mybatis-plus:
-  mapper-locations: classpath:/mappers/*.xml ## 指定mapper.xml位置,默认值
+  # mapper-locations配置：需匹配实际文件结构（下面详细说明）
+  mapper-locations: classpath:/mappers/*.xml
+  configuration:
+    log-impl: org.apache.ibatis.logging.log4j2.Log4j2Impl
 #logging:
 #  level:
 #    com.hmdp: debug
